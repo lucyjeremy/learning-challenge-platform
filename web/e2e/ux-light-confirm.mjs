@@ -1,7 +1,7 @@
 // 라이트 모드·자체 확인창·비밀번호 보기 운영 확인
 import { chromium } from "playwright";
 const PW = process.env.E2E_PASSWORD;
-if (!PW) throw new Error("E2E_PASSWORD 환경 변수에 QA 계정 비밀번호를 넣어 주세요");
+if (!PW || PW.length < 16) throw new Error("web/.env.local의 E2E_PASSWORD(16자 이상)가 필요해요. web 폴더에서 node --env-file=.env.local e2e/<파일>로 실행해 주세요 (셸에 남은 예전 값은 Remove-Item Env:E2E_PASSWORD로 지워요)");
 import AxeBuilder from "@axe-core/playwright";
 const BASE = "https://learning-challenge-platform-virid.vercel.app";
 const out = process.argv[2] || "e2e-out";

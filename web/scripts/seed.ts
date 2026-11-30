@@ -11,7 +11,14 @@ const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPAB
   auth: { persistSession: false },
 });
 
-const DEMO_PASSWORD = "demo1234"; // 로컬·데모용 테스트 비밀번호 (store.ts DEMO_PASSWORD와 같음)
+// 데모 계정 비밀번호는 저장소에 두지 않고 .env.local에서 읽는다 (새 계정을 만들 때만 쓴다).
+// 16자 미만이면 거절한다: 셸에 남은 예전 공개 값(8~9자)이 .env.local 값보다 먼저 쓰이는 것을 막기 위해서다.
+const DEMO_PASSWORD = process.env.SEED_DEMO_PASSWORD ?? "";
+if (DEMO_PASSWORD.length < 16) {
+  throw new Error(
+    ".env.local의 SEED_DEMO_PASSWORD(16자 이상)가 필요해요. 이미 운영 중이면 기존 .env.local 값을 받아 오세요. 처음이면 npx tsx scripts/rotate-test-passwords.ts --apply 로 만들어요 (교체하면 다른 PC의 값은 모두 무효가 돼요)",
+  );
+}
 const TODAY = "2026-11-25"; // lib/data.ts TODAY
 
 const CATEGORY = { 개발: "dev", 디자인: "design", 외국어: "language", 자기계발: "self_dev", 운동: "fitness", 재테크: "finance" } as const;

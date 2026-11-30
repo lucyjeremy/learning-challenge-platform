@@ -8,7 +8,14 @@ const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPAB
   auth: { persistSession: false },
 });
 
-const QA_PASSWORD = "qatest123"; // QA 전용 테스트 비밀번호
+// QA 계정 비밀번호는 저장소에 두지 않고 .env.local에서 읽는다 (새 계정을 만들 때만 쓴다).
+// 16자 미만이면 거절한다: 셸에 남은 예전 공개 값(8~9자)이 .env.local 값보다 먼저 쓰이는 것을 막기 위해서다.
+const QA_PASSWORD = process.env.E2E_PASSWORD ?? "";
+if (QA_PASSWORD.length < 16) {
+  throw new Error(
+    ".env.local의 E2E_PASSWORD(16자 이상)가 필요해요. 이미 운영 중이면 기존 .env.local 값을 받아 오세요. 처음이면 npx tsx scripts/rotate-test-passwords.ts --apply 로 만들어요 (교체하면 다른 PC의 값은 모두 무효가 돼요)",
+  );
+}
 const ACCOUNTS = [
   { email: "qa-sub-a@demo.test", name: "QA공개인증" },
   { email: "qa-sub-b@demo.test", name: "QA중복제출" },
