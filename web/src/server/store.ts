@@ -441,12 +441,7 @@ export function createPost(
   now: Date,
   opts: { pinned?: boolean; title?: string; id?: string } = {},
 ): Result<string> {
-  // 같은 글 id로 다시 보내면(응답을 못 받고 재시도) 새로 만들지 않아요
-  if (opts.id !== undefined) {
-    if (!UUID.test(opts.id)) return fail("글을 저장하지 못했어요. 새로 고친 뒤 다시 써 주세요");
-    const saved = state().posts.find((p) => p.id === opts.id);
-    if (saved) return saved.authorId === userId ? ok(saved.id) : fail("글을 저장하지 못했어요. 새로 고친 뒤 다시 써 주세요");
-  }
+  if (opts.id !== undefined && !UUID.test(opts.id)) return fail("글을 저장하지 못했어요. 새로 고친 뒤 다시 써 주세요");
   const c = findChallenge(challengeId);
   const user = getUser(userId);
   if (!c || !user) return fail("로그인하면 글을 쓸 수 있어요");
@@ -457,6 +452,17 @@ export function createPost(
   if (kind !== "공지" && !isMemberOf(userId, challengeId) && !isInstructor) return fail("신청한 참여자만 글을 쓸 수 있어요");
   const problem = checkPostText(opts.title, body);
   if (problem) return fail(problem);
+  // 같은 글 id로 다시 보내면(응답을 못 받고 재시도) 새로 만들지 않고, 마지막으로 보낸 내용으로 맞춰요
+  const saved = opts.id === undefined ? undefined : state().posts.find((p) => p.id === opts.id);
+  if (saved) {
+    if (saved.authorId !== userId || saved.challengeId !== challengeId || saved.kind === "인증") {
+      return fail("글을 저장하지 못했어요. 새로 고친 뒤 다시 써 주세요");
+    }
+    saved.kind = kind;
+    saved.title = opts.title?.trim();
+    saved.body = body.trim();
+    return ok(saved.id);
+  }
   const id = opts.id ?? nextId();
   state().posts.push({
     id,
