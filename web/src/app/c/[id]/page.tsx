@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Badge, Button, Thumb, Avatar } from "@/components/ui";
-import { EnrollButton } from "@/components/EnrollButton";
+import { BrowseOthers, EnrollButton } from "@/components/EnrollButton";
 import { challenges, getChallenge, TODAY } from "@/lib/data";
 import { currentUserId } from "@/server/actions";
 import { isMemberOf } from "@/server/store";
@@ -143,8 +143,15 @@ function Row({ label, value }: { label: string; value: string }) {
 function Cta({ id, member, loggedIn, phase, full, start }: { id: string; member: boolean; loggedIn: boolean; phase: string; full: boolean; start: string }) {
   const cls = "mt-5 w-full";
   if (member) return <Button href={`/c/${id}/feed`} className={cls}>챌린지 홈으로</Button>;
-  if (phase !== "모집 중") return <Button disabled className={cls}>모집이 끝났어요</Button>;
-  if (full) return <Button disabled className={cls}>정원 마감</Button>;
+  // 신청할 수 없으면 막힌 버튼과 함께 다른 챌린지로 가는 길을 보여 줘요 (AC-02)
+  if (phase !== "모집 중" || full) {
+    return (
+      <>
+        <Button disabled className={cls}>{phase !== "모집 중" ? "모집이 끝났어요" : "정원 마감"}</Button>
+        <BrowseOthers />
+      </>
+    );
+  }
   // 비회원은 로그인 화면으로 보내고, 로그인 뒤 이 소개 페이지로 돌아와요 (BP-ENR-001-1)
   if (!loggedIn) return <Button href={`/login?next=${encodeURIComponent(`/c/${id}`)}`} className={cls}>로그인하고 신청하기</Button>;
   return <EnrollButton id={id} startDate={start} className={cls} />;

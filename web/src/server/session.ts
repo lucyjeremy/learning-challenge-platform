@@ -2,7 +2,7 @@
 // Supabase 키가 없으면 예전처럼 메모리 저장소와 데모 쿠키 세션을 쓴다.
 
 import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { cache } from "react";
 import { dbEnabled, loadState, persist } from "./db";
 import { currentState, getUser, replaceState, type Result } from "./store";
@@ -57,7 +57,9 @@ export async function mutate<T>(run: () => Result<T>): Promise<Result<T>> {
     // DB가 마지막에 한 번 더 막은 경우 (동시 요청): 정원 초과, 중복 신청
     if (msg.includes("CAPACITY_FULL")) return { ok: false, message: "정원이 다 찼어요. 비슷한 챌린지를 둘러볼까요?" };
     if (msg.includes("one_active_enrollment")) return { ok: false, message: "이미 신청한 챌린지예요" };
-    console.error("DB 저장 실패", e);
+    // Vercel 로그에서 같은 요청을 찾을 수 있게 요청 식별값(x-vercel-id, 로컬은 local)을 함께 남겨요
+    const requestId = (await headers()).get("x-vercel-id") ?? "local";
+    console.error(`[mutate] DB 저장 실패 request=${requestId}`, e);
     return { ok: false, message: "저장하지 못했어요. 잠시 뒤 다시 해 주세요" };
   }
   return result;

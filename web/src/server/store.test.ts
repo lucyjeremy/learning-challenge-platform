@@ -165,6 +165,19 @@ describe("피드 (BP-FEED, BP-POINT-001)", () => {
     expect(createPost("u-student", PY, "자유", "형식이 틀린 id", NOW, { id: "not-a-uuid" }).ok).toBe(false);
   });
 
+  it("응답을 못 받은 뒤 글을 고쳐 다시 보내면 고친 내용으로 저장된다 (독립 리뷰 지적)", () => {
+    const id = "6f1d2c3b-4a59-4e8f-9b7a-1c2d3e4f5a6b";
+    const before = postsOf(PY).length;
+    createPost("u-student", PY, "질문", "처음에 쓴 본문", NOW, { title: "처음 제목", id });
+    const again = createPost("u-student", PY, "자유", "고쳐 쓴 본문", NOW, { title: "고친 제목", id });
+    expect(again).toEqual({ ok: true, value: id });
+    expect(postsOf(PY).length).toBe(before + 1);
+    const post = postsOf(PY).find((p) => p.id === id);
+    expect(post?.title).toBe("고친 제목");
+    expect(post?.body).toBe("고쳐 쓴 본문");
+    expect(post?.kind).toBe("자유");
+  });
+
   it("공지는 강사만 올릴 수 있다", () => {
     const r = createPost("u-student", PY, "공지", "학생이 공지를 올려요", NOW);
     expect(r.ok).toBe(false);
