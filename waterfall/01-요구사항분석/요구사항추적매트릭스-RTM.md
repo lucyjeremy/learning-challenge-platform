@@ -2,7 +2,7 @@
 
 > Requirements Traceability Matrix
 >
-> 현재 상태 (2026-11-27, `main` `f85c7de`): 학생 흐름이 운영 https://learning-challenge-platform-virid.vercel.app 에 배포되어 있다. v0.3에서 구현 열에 `web/src` 모듈과 커밋을, 판정 열에 [전체 테스트 실행 결과](../05-테스트/전체-테스트-실행-결과.md)(2026-11-26, 결함 수정 후 재검증)의 TC별 판정 수를 적었다. 구현이 없는 요구사항은 "미구현", 실행하지 않은 TC는 "미실행"이다. 설계 열은 [상세 설계서](../03-상세설계/상세설계서.md)의 절 번호다.
+> 현재 상태 (2026-11-30, `main` `a343140` = PR #7 병합, 코드 변경까지 운영 배포됨. 이 문서 변경은 `docs/lecture-gaps-2` 브랜치, 병합 전): 학생 흐름이 운영 https://learning-challenge-platform-virid.vercel.app 에 배포되어 있다. v0.3에서 구현 열에 `web/src` 모듈과 커밋을, 판정 열에 [전체 테스트 실행 결과](../05-테스트/전체-테스트-실행-결과.md)(2026-11-26, 결함 수정 후 재검증)의 TC별 판정 수를 적었다. 구현이 없는 요구사항은 "미구현", 실행하지 않은 TC는 "미실행"이다. 설계 열은 [상세 설계서](../03-상세설계/상세설계서.md)의 절 번호다. v0.4에서 화면(SCR) 열과 4.1절 결함·보안 수정 추적 표(AC-01·AC-02·FEED-02·SEC-01~06)를 추가했다. 판정 열의 TC 판정 수는 2026-11-26 전체 실행 기준이고, 그 뒤 결과는 4.1절과 NFR 행에 따로 적었다.
 
 ---
 
@@ -11,8 +11,8 @@
 | 항목 | 내용 |
 |------|------|
 | 프로젝트명 | 챌린지업 (ChallengeUp) — 온라인 강의 챌린지 플랫폼 |
-| 문서 번호 | RTM-CHUP-v0.3 |
-| 버전 | 0.3 |
+| 문서 번호 | RTM-CHUP-v0.4 |
+| 버전 | 0.4 |
 | 작성일 | 2026-11-24 |
 | 작성자 | Claude Code (초안) |
 | SRS 기준선·대상 릴리스 | SRS-CHUP-v0.1 (초안, 미승인) / v1.0 MVP |
@@ -26,6 +26,7 @@
 | 0.1 | 2026-11-24 | SRS v0.1, UCS v0.1, DDS v0.1 기준 초기 행 작성 | Claude Code |
 | 0.2 | 2026-11-25 | TCS-CHUP-v0.1 TC ID를 FR-001~023, NFR 13개 행에 연결, 6장 테스트 매핑률 갱신 (판정은 모두 미실행) | Claude Code |
 | 0.3 | 2026-11-27 | 구현 모듈·커밋, TC 실행 판정(166개 실행 결과), 커버리지·미매핑 표를 현재 상태로 갱신 | Claude Code |
+| 0.4 | 2026-11-30 | 기능 표에 화면(SCR) 열 추가(화면설계서 1.2·5장 기준), 4.1 결함·보안 수정 추적 표(AC-01·AC-02·FEED-02·SEC-01~06, `36ff56c`·`d4ce285`·`23d1537`) 추가, NFR-010·011·013 판정을 2026-11-30 측정과 CI 기준으로 갱신, 02 시스템 설계 미작성 서술 정정. 기준 `main` `a343140` | Claude Code |
 
 ---
 
@@ -78,35 +79,54 @@
 
 ## 4. 기능 요구사항 추적 매트릭스
 
-판정 열: 연결된 TC의 판정 수 (통과·조건부·부분·미실행). 실패는 모든 행에서 0건이다. 구현 경로는 `web/src` 기준이다.
+판정 열: 연결된 TC의 판정 수 (통과·조건부·부분·미실행, 2026-11-26 전체 실행 기준). 실패는 모든 행에서 0건이다. 구현 경로는 `web/src` 기준이다. 화면 열은 [화면설계서](../02-시스템설계/화면설계서.md) 1.2 대응표와 5장 화면-요구사항 대응 기준이며(미확인 사항은 같은 문서 7장), 괄호 안은 SRS·테스트 케이스가 쓰는 화면 ID(SCR-01~14)다. "-"는 화면이 구현되지 않은 요구사항이다.
 
-| FR-ID·요구사항명 | 기획·정책 출처 | 우선순위·구현 상태 | UC·수용 기준 | 설계 / 구현 모듈 · 커밋 | 테스트 케이스 | 판정·증빙 |
+| FR-ID·요구사항명 | 기획·정책 출처 | 우선순위·구현 상태 | UC·수용 기준 | 화면 (SCR) | 설계 / 구현 모듈 · 커밋 | 테스트 케이스 | 판정·증빙 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| FR-001 회원가입 | MVP-001 / BP-AUTH-001-1~4, -6 | P1 / 일부 구현 (메일 인증 안내 없음) | UC-001 / FR-001-AC1~AC4 | SCR-AUTH-02 (SCR-02) | DDS 5.1 / `server/actions.ts` signupAction, `components/AuthForm.tsx`, `domain/validation.ts` · `748224c`, `76e86f3`, `7da9354` | TC-FN-AUTH-001~005, TC-SEC-PRIV-001 | 통과 3, 조건부 1, 부분 2 |
+| FR-002 로그인/로그아웃 | MVP-001, MVP-015 / BP-AUTH-001-5, BP-AUTH-002-1~5 | P1 (구글 P2) / 일부 구현 (재설정·구글 없음) | UC-002 / FR-002-AC1~AC4 | SCR-AUTH-01 (SCR-02), 헤더 | DDS 3.1, 5.1 / `server/actions.ts` loginAction·logoutAction, `server/session.ts` (Supabase Auth) · `748224c` | TC-FN-AUTH-006~010 | 통과 3, 미실행 2 |
+| FR-003 프로필 관리 | MVP-001 / BP-AUTH-001-4 | P1 / 미구현 | UC-003 / FR-003-AC1~AC3 | - (마이페이지 `/me` 미구현) | DDS 5.1 / - | TC-FN-AUTH-011~012, TC-SEC-RLS-005 | 미실행 3 |
+| FR-004 역할·권한 제어 | BP-AUTH-003, BP-CONTENT-001-1~3, BP-FEED-001-1 | P1 / 일부 구현 | 전체 UC / FR-004-AC1~AC4 | SCR-HOME-01 (SCR-04~07 공통) 접근 제어 | DDS 2.1, 5.11 / `supabase/migrations/0002_app_adjust.sql`(RLS), `server/db.ts`(service_role로만 접근) · `748224c` | TC-SEC-RLS-001~004, TC-SEC-RLS-010~015 | 통과 4, 부분 2, 미실행 4 |
+| FR-005 강사 신청·승인 | MVP-002 / BP-AUTH-004-1~4 | P1 / 미구현 | UC-004 / FR-005-AC1~AC4 | - (강사 신청 미구현) | DDS 4.4, 5.2 / - | TC-FN-INS-001~004 | 미실행 4 |
+| FR-006 챌린지 등록 | MVP-003 / BP-CHAL-002, BP-CHAL-001-3, BP-CONTENT-002-1, BP-PAY-001-1, BP-ERROR-002-4 | P1 / 미구현 (시드 `web/scripts/seed.ts`로 등록) | UC-005 / FR-006-AC1~AC5 | - (강사 스튜디오 미구현) | DDS 4.1, 5.3 / - | TC-FN-CHAL-001~006 | 미실행 6 |
+| FR-007 챌린지 검수 | MVP-004 / BP-CHAL-003-1~3, BP-CHAL-004-3 | P1 / 미구현 | UC-006 / FR-007-AC1~AC4 | - (관리자 화면 미구현) | DDS 4.1, 5.3 / - | TC-FN-CHAL-007~009, TC-SEC-RLS-006 | 미실행 4 |
+| FR-008 챌린지 상태 자동 전환 | BP-CHAL-001-1·2, BP-CHAL-003-4, BP-RESET-002 | P1 / 미구현 (화면은 날짜로 상태 계산) | UC-016 / FR-008-AC1~AC5 | - (화면 없음, 정기 작업) | DDS 3.4, 4.1, 5.10 / - | TC-FN-JOB-001~005 | 미실행 5 |
+| FR-009 챌린지 수정·취소 | BP-CHAL-004 표, BP-CHAL-004-1·2, BP-CHAL-005-1·2 | P1 / 미구현 | UC-007 / FR-009-AC1~AC4 | - (강사 스튜디오 미구현) | DDS 4.1, 5.3 / - | TC-FN-CHAL-010~014 | 미실행 5 |
+| FR-010 챌린지 탐색 | MVP-005, MVP-016 / BP-STAT-001, BP-STAT-002-1·3 | P1 (정렬·검색 P2) / 구현 | UC-008 / FR-010-AC1~AC4 | SCR-EXP-01 (SCR-01) | DDS 5.3 / `app/page.tsx`, `components/ExploreList.tsx`, `ChallengeCard.tsx` · `c293853`, `c46a189` | TC-FN-DISC-001~004 | 통과 4 |
+| FR-011 챌린지 소개 페이지 | MVP-006 / BP-CONTENT-001, BP-CONTENT-002-4, BP-STAT-002-3 | P1 / 구현 (소개글 편집 없음) | UC-008 / FR-011-AC1~AC4 | SCR-INT-01 (SCR-03) | DDS 5.3 / `app/c/[id]/page.tsx` · `c293853`, `c46a189` | TC-FN-DISC-005~007, TC-SEC-XSS-001 | 통과 2, 부분 1, 미실행 1 |
+| FR-012 챌린지 신청·취소 | MVP-007, MVP-017 / BP-ENR-001-1~6, BP-ENR-002-1~4, BP-ERROR-003-1 | P1 (취소 P2) / 구현 (취소 화면 없음) | UC-009 / FR-012-AC1~AC6 | SCR-INT-01 (SCR-03), 신청만 | DDS 3.2, 4.2, 5.4 / `server/store.ts` enroll·cancelEnrollment, `components/EnrollButton.tsx`, `supabase/migrations/0004_enroll_capacity.sql` · `c46a189`, `18acf30` | TC-FN-ENR-001~008 | 통과 6, 부분 1, 미실행 1 |
+| FR-013 커리큘럼·Day 열람 | MVP-008 / BP-CONTENT-002-1~6 | P1 / 구현 | UC-010 / FR-013-AC1~AC4 | SCR-CUR-01 (SCR-05), SCR-DAY-01 (SCR-06) | DDS 5.5 / `domain/day-calendar.ts`, `app/c/[id]/(home)/curriculum`, `day/[n]` · `c293853`, `748224c`, `c46a189` | TC-FN-CUR-001~004, TC-SEC-RLS-007 | 통과 1, 부분 2, 미실행 2 |
+| FR-014 오늘의 미션 | MVP-008 / BP-NOTI-001, BP-RESET-001-1 | P1 / 구현 | UC-010 / FR-014-AC1~AC2 | SCR-EXP-01 (SCR-01), SCR-HOME-01 | DDS 5.5 / `components/TodayMission.tsx`, `app/page.tsx` · `c46a189` | TC-FN-CUR-005~006 | 통과 2 |
+| FR-015 미션 인증 | MVP-009, MVP-018 / BP-SUB-001~004, BP-ERROR-002-1~3, BP-ERROR-003-1·2 | P1 (수정·삭제 P2) / 일부 구현 (사진·수정·삭제 없음) | UC-011 / FR-015-AC1~AC8 | SCR-DAY-01 (SCR-06) | DDS 3.3, 4.3, 5.6 / `components/CheckinForm.tsx`, `server/store.ts` submitProof, `lib/safe-action.ts` · `c293853`, `c46a189`, `4e55d62` | TC-FN-SUB-001~014 | 통과 9, 부분 1, 미실행 4 |
+| FR-016 강사 인증 확인 | MVP-018 / BP-SUB-004-2~5, BP-POINT-005-4 | P2 / 미구현 | UC-012 / FR-016-AC1~AC4 | - (강사 확인 화면 미구현) | DDS 4.3, 5.6 / - | TC-FN-REV-001~003, TC-SEC-RLS-008 | 미실행 4 |
+| FR-017 인증 피드 | MVP-010, MVP-019 / BP-FEED-001-1~5, BP-FEED-002-1~3, BP-SUB-002-4 | P1 (필터 P3) / 일부 구현 (공지·숨김·댓글 화면 없음) | UC-013 / FR-017-AC1~AC5 | SCR-FEED-01 (SCR-04) | DDS 5.7 / `components/Feed.tsx`, `ConfirmDialog.tsx`, `server/store.ts` createPost·editPost·deletePost·toggleLike · `c293853`, `7da9354`, `d97ef43` | TC-FN-FEED-001~006, TC-SEC-RLS-015, TC-SEC-XSS-002 | 통과 5, 미실행 3 (별도로 AC-01·FEED-02·SEC-01·SEC-04 수정 후 통과, 4.1절) |
+| FR-018 포인트·레벨 | MVP-011 / BP-POINT-001~003 | P1 / 일부 구현 (댓글·회수 경로 없음) | UC-011, UC-013 / FR-018-AC1~AC5 | SCR-LB-01 (SCR-07), 헤더 | DDS 5.8, 6.2 / `domain/points.ts`, `server/store.ts` 원장 · `c293853` | TC-FN-PT-001~008, TC-FN-SUB-009~010 | 통과 5, 부분 1, 미실행 4 |
+| FR-019 리더보드·스트릭 | MVP-011 / BP-POINT-004-1~5, BP-POINT-005-1~5, BP-RESET-001-3 | P1 / 구현 (스트릭은 화면 계산, 정기 작업 없음) | UC-014, UC-016 / FR-019-AC1~AC5 | SCR-LB-01 (SCR-07), SCR-HOME-01 | DDS 5.8, 3.4 / `domain/streak.ts`, `components/Leaderboard.tsx`, `server/store.ts` leaderboardFor · `c46a189` | TC-FN-STRK-001~006, TC-FN-LB-001~003 | 통과 4, 부분 3, 미실행 2 |
+| FR-020 완주 자동 판정 | MVP-012, MVP-020 / BP-DONE-001-1~6, BP-DONE-002-1~4, BP-SUB-004-4 | P1 (배지 P3) / 미구현 (필요 인증 수 계산 함수만) | UC-016 / FR-020-AC1~AC6 | - (완주 결과 화면 미구현) | DDS 3.5, 4.2, 5.10 / `domain/day-calendar.ts` requiredCount | TC-FN-DONE-001~009 | 통과 1, 미실행 8 |
+| FR-021 강사 운영 대시보드 | MVP-013 / BP-STAT-001, BP-STAT-002-2·4, BP-DONE-002-3 | P1 / 미구현 | UC-015 / FR-021-AC1~AC4 | - (강사 대시보드 미구현) | DDS 5.9 / - | TC-FN-DASH-001~003, TC-SEC-RLS-009 | 미실행 4 |
+| FR-022 마이페이지 | MVP-014, MVP-020 / BP-DONE-002-2, BP-POINT-005-5 | P2 (배지 P3) / 미구현 | UC-003 / FR-022-AC1~AC2 | - (마이페이지 미구현) | DDS 5.1, 5.8 / - | TC-FN-MY-001~002 | 미실행 2 |
+| FR-023 신고 처리 | MVP-019 / BP-FEED-003-1~4, BP-POINT-003 | P3 / 미구현 | UC-017 / FR-023-AC1~AC4 | - (신고 화면 미구현) | DDS 5.7 / - | TC-FN-RPT-001~004 | 미실행 4 |
+| FR-024 유료 결제·매출 배분 | EX-001, EX-013 / BP-PAY-002~006 (직접 운영형 20%, 기획 지원형 50%) | P4 / 보류 | - | N/A | 그로블 결제 웹훅 수신만 구현: `app/api/webhooks/groble/route.ts`, `server/groble.ts`, `0003_groble_webhook.sql` · `8310050` (상품↔챌린지 연결 없음) | TC 없음 | N/A — v2. 웹훅 W1~W9는 로컬·운영 모두 통과 (별도 점검) |
+| FR-025 외부 알림 발송 | EX-004 / BP-NOTI-001 (v2 항목), BP-NOTI-002 | P4 / 보류 | - | N/A | N/A | N/A | N/A — v2 |
+
+### 4.1 결함·보안 수정 추적 (2026-11-26 전체 실행 이후)
+
+전체 TC 실행 뒤에 찾고 고친 결함과 보안 점검 결과를 요구사항·화면·커밋·검증에 잇는다. 근거는 [테스트 결과 보고서](../05-테스트/테스트결과보고서.md) 3절 결함 표와 5.1절 보안 케이스 표, [4일차 하네스 실습 기록](../08-검토/4일차-하네스-실습-기록.md)이다. AC-02·D2-06·바닥글 행은 두 문서에 없고, 2026-11-30 PR #7 배포 뒤 운영 확인 기록([구현·테스트 인계서](../04-구현/구현-테스트-인계서.md) 3절 'PR #7 운영 확인' 행)이 근거다. `23d1537`은 PR #7로 병합(`a343140`)되어 운영에 배포됐다.
+
+| ID | 내용 | 관련 요구사항 | 화면 | 수정 · 커밋 | 검증 | 결과 |
 | --- | --- | --- | --- | --- | --- | --- |
-| FR-001 회원가입 | MVP-001 / BP-AUTH-001-1~4, -6 | P1 / 일부 구현 (메일 인증 안내 없음) | UC-001 / FR-001-AC1~AC4 | DDS 5.1 / `server/actions.ts` signupAction, `components/AuthForm.tsx`, `domain/validation.ts` · `748224c`, `76e86f3`, `7da9354` | TC-FN-AUTH-001~005, TC-SEC-PRIV-001 | 통과 3, 조건부 1, 부분 2 |
-| FR-002 로그인/로그아웃 | MVP-001, MVP-015 / BP-AUTH-001-5, BP-AUTH-002-1~5 | P1 (구글 P2) / 일부 구현 (재설정·구글 없음) | UC-002 / FR-002-AC1~AC4 | DDS 3.1, 5.1 / `server/actions.ts` loginAction·logoutAction, `server/session.ts` (Supabase Auth) · `748224c` | TC-FN-AUTH-006~010 | 통과 3, 미실행 2 |
-| FR-003 프로필 관리 | MVP-001 / BP-AUTH-001-4 | P1 / 미구현 | UC-003 / FR-003-AC1~AC3 | DDS 5.1 / - | TC-FN-AUTH-011~012, TC-SEC-RLS-005 | 미실행 3 |
-| FR-004 역할·권한 제어 | BP-AUTH-003, BP-CONTENT-001-1~3, BP-FEED-001-1 | P1 / 일부 구현 | 전체 UC / FR-004-AC1~AC4 | DDS 2.1, 5.11 / `supabase/migrations/0002_app_adjust.sql`(RLS), `server/db.ts`(service_role로만 접근) · `748224c` | TC-SEC-RLS-001~004, TC-SEC-RLS-010~015 | 통과 4, 부분 2, 미실행 4 |
-| FR-005 강사 신청·승인 | MVP-002 / BP-AUTH-004-1~4 | P1 / 미구현 | UC-004 / FR-005-AC1~AC4 | DDS 4.4, 5.2 / - | TC-FN-INS-001~004 | 미실행 4 |
-| FR-006 챌린지 등록 | MVP-003 / BP-CHAL-002, BP-CHAL-001-3, BP-CONTENT-002-1, BP-PAY-001-1, BP-ERROR-002-4 | P1 / 미구현 (시드 `web/scripts/seed.ts`로 등록) | UC-005 / FR-006-AC1~AC5 | DDS 4.1, 5.3 / - | TC-FN-CHAL-001~006 | 미실행 6 |
-| FR-007 챌린지 검수 | MVP-004 / BP-CHAL-003-1~3, BP-CHAL-004-3 | P1 / 미구현 | UC-006 / FR-007-AC1~AC4 | DDS 4.1, 5.3 / - | TC-FN-CHAL-007~009, TC-SEC-RLS-006 | 미실행 4 |
-| FR-008 챌린지 상태 자동 전환 | BP-CHAL-001-1·2, BP-CHAL-003-4, BP-RESET-002 | P1 / 미구현 (화면은 날짜로 상태 계산) | UC-016 / FR-008-AC1~AC5 | DDS 3.4, 4.1, 5.10 / - | TC-FN-JOB-001~005 | 미실행 5 |
-| FR-009 챌린지 수정·취소 | BP-CHAL-004 표, BP-CHAL-004-1·2, BP-CHAL-005-1·2 | P1 / 미구현 | UC-007 / FR-009-AC1~AC4 | DDS 4.1, 5.3 / - | TC-FN-CHAL-010~014 | 미실행 5 |
-| FR-010 챌린지 탐색 | MVP-005, MVP-016 / BP-STAT-001, BP-STAT-002-1·3 | P1 (정렬·검색 P2) / 구현 | UC-008 / FR-010-AC1~AC4 | DDS 5.3 / `app/page.tsx`, `components/ExploreList.tsx`, `ChallengeCard.tsx` · `c293853`, `c46a189` | TC-FN-DISC-001~004 | 통과 4 |
-| FR-011 챌린지 소개 페이지 | MVP-006 / BP-CONTENT-001, BP-CONTENT-002-4, BP-STAT-002-3 | P1 / 구현 (소개글 편집 없음) | UC-008 / FR-011-AC1~AC4 | DDS 5.3 / `app/c/[id]/page.tsx` · `c293853`, `c46a189` | TC-FN-DISC-005~007, TC-SEC-XSS-001 | 통과 2, 부분 1, 미실행 1 |
-| FR-012 챌린지 신청·취소 | MVP-007, MVP-017 / BP-ENR-001-1~6, BP-ENR-002-1~4, BP-ERROR-003-1 | P1 (취소 P2) / 구현 (취소 화면 없음) | UC-009 / FR-012-AC1~AC6 | DDS 3.2, 4.2, 5.4 / `server/store.ts` enroll·cancelEnrollment, `components/EnrollButton.tsx`, `supabase/migrations/0004_enroll_capacity.sql` · `c46a189`, `18acf30` | TC-FN-ENR-001~008 | 통과 6, 부분 1, 미실행 1 |
-| FR-013 커리큘럼·Day 열람 | MVP-008 / BP-CONTENT-002-1~6 | P1 / 구현 | UC-010 / FR-013-AC1~AC4 | DDS 5.5 / `domain/day-calendar.ts`, `app/c/[id]/(home)/curriculum`, `day/[n]` · `c293853`, `748224c`, `c46a189` | TC-FN-CUR-001~004, TC-SEC-RLS-007 | 통과 1, 부분 2, 미실행 2 |
-| FR-014 오늘의 미션 | MVP-008 / BP-NOTI-001, BP-RESET-001-1 | P1 / 구현 | UC-010 / FR-014-AC1~AC2 | DDS 5.5 / `components/TodayMission.tsx`, `app/page.tsx` · `c46a189` | TC-FN-CUR-005~006 | 통과 2 |
-| FR-015 미션 인증 | MVP-009, MVP-018 / BP-SUB-001~004, BP-ERROR-002-1~3, BP-ERROR-003-1·2 | P1 (수정·삭제 P2) / 일부 구현 (사진·수정·삭제 없음) | UC-011 / FR-015-AC1~AC8 | DDS 3.3, 4.3, 5.6 / `components/CheckinForm.tsx`, `server/store.ts` submitProof, `lib/safe-action.ts` · `c293853`, `c46a189`, `4e55d62` | TC-FN-SUB-001~014 | 통과 9, 부분 1, 미실행 4 |
-| FR-016 강사 인증 확인 | MVP-018 / BP-SUB-004-2~5, BP-POINT-005-4 | P2 / 미구현 | UC-012 / FR-016-AC1~AC4 | DDS 4.3, 5.6 / - | TC-FN-REV-001~003, TC-SEC-RLS-008 | 미실행 4 |
-| FR-017 인증 피드 | MVP-010, MVP-019 / BP-FEED-001-1~5, BP-FEED-002-1~3, BP-SUB-002-4 | P1 (필터 P3) / 일부 구현 (공지·숨김·댓글 화면 없음) | UC-013 / FR-017-AC1~AC5 | DDS 5.7 / `components/Feed.tsx`, `ConfirmDialog.tsx`, `server/store.ts` createPost·editPost·deletePost·toggleLike · `c293853`, `7da9354`, `d97ef43` | TC-FN-FEED-001~006, TC-SEC-RLS-015, TC-SEC-XSS-002 | 통과 5, 미실행 3 (별도로 AC-01·FEED-02 통과) |
-| FR-018 포인트·레벨 | MVP-011 / BP-POINT-001~003 | P1 / 일부 구현 (댓글·회수 경로 없음) | UC-011, UC-013 / FR-018-AC1~AC5 | DDS 5.8, 6.2 / `domain/points.ts`, `server/store.ts` 원장 · `c293853` | TC-FN-PT-001~008, TC-FN-SUB-009~010 | 통과 5, 부분 1, 미실행 4 |
-| FR-019 리더보드·스트릭 | MVP-011 / BP-POINT-004-1~5, BP-POINT-005-1~5, BP-RESET-001-3 | P1 / 구현 (스트릭은 화면 계산, 정기 작업 없음) | UC-014, UC-016 / FR-019-AC1~AC5 | DDS 5.8, 3.4 / `domain/streak.ts`, `components/Leaderboard.tsx`, `server/store.ts` leaderboardFor · `c46a189` | TC-FN-STRK-001~006, TC-FN-LB-001~003 | 통과 4, 부분 3, 미실행 2 |
-| FR-020 완주 자동 판정 | MVP-012, MVP-020 / BP-DONE-001-1~6, BP-DONE-002-1~4, BP-SUB-004-4 | P1 (배지 P3) / 미구현 (필요 인증 수 계산 함수만) | UC-016 / FR-020-AC1~AC6 | DDS 3.5, 4.2, 5.10 / `domain/day-calendar.ts` requiredCount | TC-FN-DONE-001~009 | 통과 1, 미실행 8 |
-| FR-021 강사 운영 대시보드 | MVP-013 / BP-STAT-001, BP-STAT-002-2·4, BP-DONE-002-3 | P1 / 미구현 | UC-015 / FR-021-AC1~AC4 | DDS 5.9 / - | TC-FN-DASH-001~003, TC-SEC-RLS-009 | 미실행 4 |
-| FR-022 마이페이지 | MVP-014, MVP-020 / BP-DONE-002-2, BP-POINT-005-5 | P2 (배지 P3) / 미구현 | UC-003 / FR-022-AC1~AC2 | DDS 5.1, 5.8 / - | TC-FN-MY-001~002 | 미실행 2 |
-| FR-023 신고 처리 | MVP-019 / BP-FEED-003-1~4, BP-POINT-003 | P3 / 미구현 | UC-017 / FR-023-AC1~AC4 | DDS 5.7 / - | TC-FN-RPT-001~004 | 미실행 4 |
-| FR-024 유료 결제·매출 배분 | EX-001, EX-013 / BP-PAY-002~006 (직접 운영형 20%, 기획 지원형 50%) | P4 / 보류 | - | 그로블 결제 웹훅 수신만 구현: `app/api/webhooks/groble/route.ts`, `server/groble.ts`, `0003_groble_webhook.sql` · `8310050` (상품↔챌린지 연결 없음) | TC 없음 | N/A — v2. 웹훅 W1~W9는 로컬·운영 모두 통과 (별도 점검) |
-| FR-025 외부 알림 발송 | EX-004 / BP-NOTI-001 (v2 항목), BP-NOTI-002 | P4 / 보류 | - | N/A | N/A | N/A — v2 |
+| AC-01 | 저장 요청이 끊기면 입력이 사라지고 영어 오류 페이지가 나옴 | FR-017, FR-015, FR-001, FR-002 | SCR-FEED-01, SCR-DAY-01, SCR-AUTH-01·02 | `lib/safe-action.ts` · `4e55d62` (피드), `26c7997` (신청·피드 보완) | `web/e2e/ac01-request-fail.mjs`, `ac01-forms.mjs` (운영) | 통과 — 피드 글쓰기, 인증 제출·로그인·가입 폼 (2026-11-27) |
+| FEED-02 | 응답 유실 뒤 다시 보내면 글이 2건 | FR-017 | SCR-FEED-01 | `server/store.ts` createPost · `d97ef43` | `web/e2e/feed02-response-lost.mjs` (운영) | 2건 → 1건 (2회 통과) |
+| FEED-02 후속 (D3-15) | 응답 유실 뒤 글을 고쳐 다시 보내면 처음 내용만 저장 | FR-017 | SCR-FEED-01 | `server/store.ts` createPost · `23d1537` | `store.test.ts` RED → GREEN, Vitest 76/76 | 해결 (단위 테스트). 운영 화면 재현은 미실행 |
+| AC-02 | 정원 마감·모집 끝·신청 실패 뒤 다른 챌린지로 가는 길이 없음 | FR-011, FR-012 | SCR-INT-01 | `components/EnrollButton.tsx` BrowseOthers, `app/c/[id]/page.tsx` · `23d1537` | 운영 `/c/morning-21` (2026-11-30, 배포 뒤) | 통과 — '다른 챌린지 둘러보기'(`/#explore`) 표시. 수정 전에는 비활성 '정원 마감' 버튼만 있었음 |
+| D2-06 | 종료된 기수 카드에 "Day 31 / 30"·빈 제목이 나올 수 있음 | FR-014 | SCR-EXP-01, SCR-HOME-01 | `components/TodayMission.tsx` · `23d1537` | - | 미실행 — 운영에 종료된 기수가 없어 화면 확인 못 함 |
+| 바닥글 | 로그인한 상태에서도 '로그인·회원가입' 링크가 보임 | FR-002 | 공통 바닥글 | `components/Footer.tsx` · `23d1537` | 운영 (2026-11-30, 배포 뒤) | 통과 — 로그인 상태: '내 챌린지' 1, 로그인 0, 회원가입 0. 비로그인은 로그인 링크 그대로 |
+| SEC-01 | 학생이 글 종류를 공지·인증으로 바꿔 공지 사칭, 지울 수 없는 글 생성 | FR-017, FR-004 | SCR-FEED-01 | `server/store.ts` · `36ff56c` | SEC-AUTHZ-06·07 (PoC 2명 → 회귀 테스트 RED → GREEN), TC-FN-FEED-006 | 수정 후 통과 (S2) |
+| SEC-02 | 업로드 없이 사진 인증 통과·점수 적립 | FR-015, FR-018 | SCR-DAY-01 | `server/store.ts` · `36ff56c` (사진 형식 인증 일시 중단) | SEC-ATT-02 | 수정 후 통과 (S2). 사진 형식 챌린지는 인증 불가 (위험 RR-08) |
+| SEC-03 | 링크가 아닌 형식에 `linkUrl` 저장 | FR-015, NFR-005 | SCR-DAY-01 | `server/store.ts` · `36ff56c` | SEC-ATT-03 | 수정 후 통과 (S3) |
+| SEC-04 | 비로그인에게 피드·리더보드·커리큘럼·Day 데이터가 응답에 실림 | FR-004, FR-013, FR-017, FR-019, NFR-004 | SCR-FEED-01, SCR-LB-01, SCR-CUR-01, SCR-DAY-01 | `app/c/[id]/(home)/` 아래 page.tsx 4개 · `36ff56c` | SEC-AUTHZ-04·05 (curl 전후 비교). 2026-11-30 운영에서 로그아웃 상태 `/c/python-21/feed` → 소개로 이동 재확인 | 수정 후 통과 (S1) |
+| SEC-05 | 로그인 뒤 다른 사이트로 이동(오픈 리다이렉트) | FR-002 | SCR-AUTH-01 | `components/AuthForm.tsx` · `36ff56c` | SEC-AUTH-03, `domain/auth-next.test.ts` | 수정 후 통과 (S3) |
+| SEC-06 | 공개 저장소의 데모 비밀번호로 운영 강사·관리자 로그인 | FR-002, NFR-004 | SCR-AUTH-01 | 로그인 화면 체험 계정 안내 숨김 `36ff56c`, 테스트 계정 비밀번호 교체 `web/scripts/rotate-test-passwords.ts` · `d4ce285` (병합 `5738121`) | SEC-AUTH-01, SEC-CRED-01 | 해결 (S1, 2026-11-30) — 예전 비밀번호를 받는 테스트 계정 0/28 |
 
 ---
 
@@ -123,10 +143,10 @@
 | NFR-007 서비스 가용성 | SRS 4.4 | P2 / 사업자 관리 | 월 99.5% | N/A | N/A | 운영 측정 없음 |
 | NFR-008 백업·복구 | SRS 4.4, 6.4 | P2 / 미결 (Supabase Free) | 일 1회 백업, 출시 전 복원 1회 성공 | ISSUE-04 | TC-OP-BAK-001 | 미실행 1 |
 | NFR-009 증가 대응 | SRS 4.5 | P3 / 미검증 | 가입자 1만 명 시드에서 NFR-001 유지 | DDS 5.8, 2.1 / - | TC-PF-SCL-001 | 미실행 1 |
-| NFR-010 브라우저·화면 | SRS 2.3.3, DESIGN.md | P1 / 구현 | 360·600·960·1440px, 지원 브라우저 | DDS 7.2 / Tailwind 반응형, `app/globals.css` | TC-CP-BRW-001, TC-CP-MOB-001, TC-CP-RES-001 | 부분 3 (Firefox 실행 실패) |
-| NFR-011 웹 접근성 | SRS 4.7 | P2 / 구현 | 명도 대비 4.5:1, 키보드 조작 | DDS 7.5 / 터치 영역 44px·라이트 모드 · `ed20e48`, `c1e5432`, `7da9354` | TC-AC-CLR-001, TC-AC-KBD-001, TC-AC-IMG-001 | 통과 1, 부분 2 |
+| NFR-010 브라우저·화면 | SRS 2.3.3, DESIGN.md | P1 / 구현 | 360·600·960·1440px, 지원 브라우저 | DDS 7.2 / Tailwind 반응형, `app/globals.css` | TC-CP-BRW-001, TC-CP-MOB-001, TC-CP-RES-001 | 부분 3 (Firefox 실행 실패). 2026-11-30 추가 측정: 320·344·360·768·884px × 화면 6개 가로 넘침 0 (30/30, `web/e2e/layout-keyboard.mjs`) |
+| NFR-011 웹 접근성 | SRS 4.7 | P2 / 구현 | 명도 대비 4.5:1, 키보드 조작 | DDS 7.5 / 터치 영역 44px·라이트 모드 · `ed20e48`, `c1e5432`, `7da9354` | TC-AC-CLR-001, TC-AC-KBD-001, TC-AC-IMG-001 | 통과 1, 부분 2. 2026-11-30 로그인 상태 Tab 측정: 홈 도달 38·포커스 표시 없음 0, Day 인증 도달 27·표시 없음 0 (TC-AC-KBD-001) |
 | NFR-012 시간 기준 | BP-RESET-001-1, BP-ERROR-003-1 | P1 / 구현 | 23:59:59.999 허용 / 00:00:00.000 거절 | DDS 5.5 / `domain/day-calendar.ts` · `c293853` | TC-FN-TIME-001~002, TC-FN-SUB-002~003, TC-FN-ENR-004~006, TC-FN-CUR-004 | 통과 7, 부분 1 (경계는 단위 테스트, 운영 E2E 미실행) |
-| NFR-013 코드 품질 | SRS 4.7 | P2 / 충족 (CI 없음) | tsc·ESLint 오류 0, 도메인 함수 테스트 | DDS 7장 / Vitest 65개 | N/A (CI 점검) | 2026-11-27 `f85c7de` 작업 트리: tsc 0, eslint 출력 없음, Vitest 65/65 |
+| NFR-013 코드 품질 | SRS 4.7 | P2 / 충족 (PR마다 CI `verify`) | tsc·ESLint 오류 0, 도메인 함수 테스트 | DDS 7장 / `scripts/verify.mjs`, `.github/workflows/verify.yml` · `3dea17c`, Vitest 76개 | N/A (CI 점검) | 2026-11-30 PR #7(`23d1537`) 병합 전: `verify --full` 종료 0 (lint·typecheck·Vitest 76/76), `npm run build` 성공, CI verify 통과 |
 | NFR-014 개인정보 보호 | RC-01, BP-AUTH-005 | P1 / 일부 구현 (항목별 동의 없음) | 가입 동의 저장, 탈퇴 처리 절차 문서화 | DDS 5.1, SRS 6.3 / 가입 시 동의 시각 저장 | TC-SEC-PRIV-001 | 부분 1 |
 
 한 요구사항에 여러 수용 기준이나 TC가 있으면 각 기준의 판정과 근거를 [테스트 결과 보고서](../05-테스트/테스트결과보고서.md)와 [전체 테스트 실행 결과](../05-테스트/전체-테스트-실행-결과.md)에 연결한다.
@@ -184,9 +204,9 @@
 
 | 요구사항 ID | 요구사항명 | 미매핑 단계 | 사유 | 담당자 | 목표 해결일 |
 |------------|-----------|-----------|------|--------|-----------|
-| FR-003, 005~009, 016, 021~023, NFR-003·006 | 미구현 기능 | 구현, 테스트 실행 | 학생 흐름만 구현 (2026-11-27) | 개발·QA 담당 미정 | 미정 |
+| FR-003, 005~009, 016, 021~023, NFR-003·006 | 미구현 기능 | 구현, 화면(SCR), 테스트 실행 | 학생 흐름만 구현 (2026-11-30 `a343140` 기준 그대로) | 개발·QA 담당 미정 | 미정 |
 | FR-001·002·004·011~013·015·017~019, NFR 다수 | 일부 구현 | 테스트 실행 일부 | 미실행·부분 통과 TC 남음 | QA 담당 미정 | 미정 |
-| FR-001~023 | 전체 | 시스템 설계 (02) | SAD·DB·API·화면 설계서 미작성. 상세 설계서가 시스템 수준 결정을 가정(ASM)으로 대신함 | 설계 담당 미정 | G2 검토 전 (SRS ISSUE-06) |
+| FR-001~023 | 전체 | 시스템 설계 (02) | 해소 — SAD·DB·API·화면 설계서가 구현 기준으로 작성됨(각 v0.3). 화면은 4장 화면 열로 연결 | 설계 담당 미정 | 승인 기록 없음 (공식 G2 검토 미실행) |
 | NFR-008 | 백업·복구 | 설계 | Supabase 요금제 미정 | 개발 담당 미정 | 설계 착수 전 (ISSUE-04) |
 | NFR-014 | 개인정보 보호 | 설계 일부 | 보관 기간·파기 절차 법률 검토 전 | 기획 책임자 | 출시 전 (ISSUE-05) |
 
@@ -201,7 +221,7 @@
 | 단계 전환 | RTM 확인 항목 |
 | --- | --- |
 | G1 요구사항 → 시스템 설계 | 승인 범위의 요구사항 행에 출처와 SRS 수용 기준이 있다. (현재: 모든 FR 행에 출처·수용 기준 있음, 승인 전) |
-| G2 시스템 설계 → 상세 설계 | 시스템 수준에서 적용되는 설계 결정·자료를 연결한다. (현재: 02 문서 미작성 — 미충족) |
+| G2 시스템 설계 → 상세 설계 | 시스템 수준에서 적용되는 설계 결정·자료를 연결한다. (현재: 02 문서 작성됨, 화면 ID는 4장 화면 열로 연결. 공식 G2 검토는 미실행) |
 | G3 상세 설계 → 구현 | 구현 대상에 상세 설계 또는 대응 작업 참조를 연결한다. (현재: DDS 절 연결 완료, NFR-008 제외) |
 | G4 구현 → 테스트 | 테스트 대상 요구사항에 구현 참조와 수용 기준에 맞춘 TC를 연결하고 후보 빌드를 기록한다. |
 | G5 테스트 → 배포 | 대상 빌드의 테스트 판정과 증빙, 허용된 제외 결정과 승인 기록을 연결한다. |

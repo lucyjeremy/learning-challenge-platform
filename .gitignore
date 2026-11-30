@@ -1,2 +1,9 @@
 # 로컬 전용 Claude Code 설정 (개인 권한·키)
 .claude/settings.local.json
+
+# 개인 미리보기 설정 (Browser pane 포트)
+.claude/launch.json
+
+# 로컬 전용 화면 시안 (화면설계서 6절 '시안 위치' 참고, 저장소에 올리지 않음)
+챌린지업-화면설계/
+챌린지업-화면설계.zip

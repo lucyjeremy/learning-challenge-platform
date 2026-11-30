@@ -8,13 +8,11 @@ Common rules for all coding agents (commands, scope, verification, reporting) li
 
 @AGENTS.md
 
+Claude-only note: in a new session, run `/context all` to check which project instructions were loaded.
+
 This is the workspace for **챌린지업 (ChallengeUp)**, an online lecture-challenge site. The app lives in `web/` (Next.js 16 App Router, Tailwind v4) and is deployed on Vercel (region icn1) at https://learning-challenge-platform-virid.vercel.app. Challenge and mission content comes from `web/src/lib/data.ts`; users, enrollments, submissions, posts and points are stored in Supabase (project `challengeup`, Seoul) through server actions using the service role. Without the Supabase env vars the app falls back to in-memory mode. Groble payment webhooks arrive at `/api/webhooks/groble`, and GA4 is installed in the root layout.
 
-- Install: `npm install --prefix web`
-- Dev server: `npm run dev --prefix web`
-- Verify: `node scripts/verify.mjs` (quick) / `node scripts/verify.mjs --full` (lint, typecheck, test)
-- Build: `npm run build --prefix web`
-- Next.js 16 differs from older versions; read `web/node_modules/next/dist/docs/` before using an API you are unsure of.
+- Commands (install, dev server, verify, build, E2E) and the scope and reporting rules are in AGENTS.md; keep them there only.
 
 ## Product concept
 
@@ -35,11 +33,15 @@ The core tables are `users`, `challenges`, `missions` (one per Day), `enrollment
 
 - Points are an append-only log in `point_logs`. Leaderboards and levels are computed from this log.
 - A submission (mission check-in) also shows up as a post in the challenge feed.
+- Groble payment webhooks are already stored in `webhook_events` (`supabase/migrations/0003_groble_webhook.sql`); there is no `payments` table yet.
 
 ## MVP scope
 
-- Included: auth, instructor registration through a 5-step wizard, browsing challenges, free enrollment, today's mission and check-in, the feed, points and leaderboard, the instructor dashboard, and marking students as completed.
-- Not in the MVP: payments (Toss Payments), deposit refunds, certificate PDFs and email notifications. These are planned for phase 2.
+This matches the "지금 범위 (MVP)" section of README.md; update both together.
+
+- Built: email sign-up and login, browsing and the About page, free enrollment (capacity, duplicate and 5-active limits), Day pages with text, link and checkbox check-ins (23:59 deadline), the feed (posts, likes, delete), points, streaks and the leaderboard, light and dark mode, and automatic enrollment when a Groble payment webhook arrives.
+- Not built yet: instructor registration and review (the 5-step wizard), the instructor dashboard, completion judgment, photo check-ins, My Page and social login.
+- Phase 2: Toss Payments, deposit refunds, certificate PDFs and email notifications.
 
 ## Behavioral guidelines
 
