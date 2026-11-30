@@ -193,7 +193,7 @@ DB 모드에서도 챌린지 제목·기간·정원·인증 형식·Day 제목�
 
 - 상태를 `globalThis.__cuStore`에만 둔다. 서버를 다시 켜면 시드 상태로 돌아간다.
 - 로그인은 데모 쿠키 `cu-session`(httpOnly, sameSite=lax, 7일).
-- 데모 계정: `student@demo.test`, `instructor@demo.test`, `admin@demo.test`, 비밀번호 `demo1234` (`store.ts`).
+- 데모 계정: `student@demo.test`, `instructor@demo.test`, `admin@demo.test`, 비밀번호 `demo1234` (`store.ts`, 메모리 모드 전용). 운영 Supabase의 같은 이메일 계정은 비밀번호가 다르다 — 2026-11-30 교체(SEC-06), 값은 `web/.env.local`의 `SEED_DEMO_PASSWORD`에만 있다.
 - 그로블 웹훅은 503을 돌려준다.
 
 ---

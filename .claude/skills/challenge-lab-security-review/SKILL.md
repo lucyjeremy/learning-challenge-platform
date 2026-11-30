@@ -12,7 +12,7 @@ argument-hint: "[점검 범위: 예) 역할 권한·비공개 인증·첨부 / d
 
 1. 메인 세션에서 실행해요(서브에이전트 안에서 다시 부르지 않음).
 2. 범위는 $ARGUMENTS 로 받아요. 비어 있으면 운영 서비스 전체와 현재 브랜치의 변경분을 봐요.
-3. 운영 점검은 **QA 계정만** 써요(`qa-sub-*@demo.test`, `instructor-*@demo.test`). 비밀번호는 `E2E_PASSWORD` 등 환경 변수로 받고, 출력이나 파일에 쓰지 않아요.
+3. 운영 점검은 **테스트 계정만** 써요. 비밀번호는 `web/.env.local`에만 있어요: `qa-*@demo.test`는 `E2E_PASSWORD`, `student`·`instructor`·`instructor-*`·`admin@demo.test`는 `SEED_DEMO_PASSWORD`. 값을 출력하거나 파일·커밋에 쓰지 않아요.
 4. 금지: 데이터 삭제·대량 요청·부하·다른 사람 계정 사용·그로블이나 Supabase 같은 제3자 서비스 공격. 쓰기 PoC는 QA 계정의 자기 데이터에만 하고, 끝나면 되돌려요.
 
 ## 챌린지업 공격 면 (먼저 읽을 곳)
