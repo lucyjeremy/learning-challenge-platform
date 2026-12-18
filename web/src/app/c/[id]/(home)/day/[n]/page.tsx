@@ -32,7 +32,8 @@ export default async function DayPage({ params }: PageProps<"/c/[id]/day/[n]">) 
   const status = dayStatusesFor(uid, id)[n];
   const sub = uid ? mySubmission(uid, id, n) : undefined;
   const streak = uid ? streakOf(uid, id).current : 0;
-  const detail = missionDetail[n];
+  // missionDetail은 python-21의 미션이에요 (DB 시드와 같은 규칙)
+  const detail = id === "python-21" ? missionDetail[n] : undefined;
   // 그 챌린지의 강사는 모든 Day를 볼 수 있고, 인증은 제출하지 않아요 (BP-CONTENT-001, BP-SUB-004-6)
   const instructor = isInstructorOf(uid, id);
 

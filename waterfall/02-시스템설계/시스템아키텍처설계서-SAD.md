@@ -117,7 +117,7 @@ flowchart TB
 | `server/db.ts` | DB → 상태 변환(`loadState`), 바뀐 부분만 DB에 쓰기(`persist`) | |
 | `server/groble.ts` | HMAC-SHA256 서명·시각 확인 | 단위 테스트 `groble.test.ts` |
 | `domain/*` | 포인트·레벨·스트릭·Day 날짜·입력 검증 | 단위 테스트 `domain.test.ts`, `signup.test.ts` |
-| `lib/data.ts` | 챌린지 8개·Day 제목·미션 설명 시드 | DB 모드에서도 챌린지 정보는 여기서 읽음(4.3) |
+| `lib/data.ts` | 챌린지 9개·Day 제목·미션 설명 시드 | DB 모드에서도 챌린지 정보는 여기서 읽음(4.3) |
 
 ### 3.2 라우트
 
